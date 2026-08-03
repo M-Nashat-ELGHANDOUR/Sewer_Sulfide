@@ -1,0 +1,13 @@
+# جميع الأرقام مثبّتة تطابقاً مع بيئة Jupyter التي حُفظت منها النماذج.
+# streamlit و matplotlib و openpyxl و xlsxwriter لازمة للتطبيق وليست جزءاً من بيئة التدريب.
+
+streamlit==1.40.1
+scikit-learn==1.7.2
+tensorflow-cpu==2.18.0
+catboost==1.2.3
+numpy==1.26.4
+pandas==2.3.1
+joblib==1.5.1
+matplotlib==3.9.2
+openpyxl==3.1.5
+xlsxwriter==3.2.0
