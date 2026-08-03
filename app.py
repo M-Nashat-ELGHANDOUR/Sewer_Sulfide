@@ -16,146 +16,173 @@ warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
 # =============================================================
 st.set_page_config(
     page_title="Sewer Sulfide Prediction",
-    page_icon="🜍",
+    page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # =============================================================
-# Design system
+# Design tokens
 # =============================================================
-PALETTE = {
-    "ink": "#08272E",
-    "teal": "#0E8F86",
-    "teal_deep": "#0A5D57",
-    "blue_deep": "#0C3A54",
-    "amber": "#F5A300",
-    "amber_deep": "#D98400",
-    "text": "#1C2E33",
-    "muted": "#5E7176",
-    "line": "#D9E3E2",
-}
+BG = "#071A1E"
+SURFACE = "#0F2A30"
+AQUA = "#35E0C4"
+AQUA_DIM = "#1FA896"
+AMBER = "#FFC24B"
+TEXT = "#E8F2F1"
+MUTED = "#92AEAD"
+GRID = "#173339"
+
+# =============================================================
+# Icons (inline SVG)
+# =============================================================
+ICON_DROP = (
+    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#35E0C4" '
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 2.5s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.5 12 2.5 12 2.5z"/></svg>'
+)
+ICON_LAYERS = (
+    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#35E0C4" '
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 2.5 2.5 7.5 12 12.5l9.5-5L12 2.5z"/><path d="M2.5 12 12 17l9.5-5"/>'
+    '<path d="M2.5 16.5 12 21.5l9.5-5"/></svg>'
+)
 
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
-html { font-size: 18px; }
-
+html { font-size: 17.5px; }
 html, body, [class*="css"], .stMarkdown, p, span, div, label, input {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
+h1, h2, h3 { font-family: 'Fraunces', Georgia, serif !important; letter-spacing: -0.01em; color: #F2F8F7; }
 
-h1, h2, h3, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
-  font-family: 'Fraunces', Georgia, serif !important;
-  letter-spacing: -0.01em;
-  color: #08272E;
+.stApp { background:
+  radial-gradient(90% 60% at 85% -5%, rgba(53,224,196,0.10) 0%, rgba(53,224,196,0) 55%),
+  #071A1E; }
+.block-container { padding-top: 2rem; max-width: 1160px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s ease both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+
+/* eyebrow / labels — instrument readout feel */
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem;
+  letter-spacing: 0.24em; text-transform: uppercase; color: #35E0C4;
 }
-
-.block-container { padding-top: 2.2rem; max-width: 1160px; }
 
 /* ---------- Hero ---------- */
 .hero {
-  border-radius: 20px;
-  padding: 38px 40px;
-  background: linear-gradient(135deg, #0E8F86 0%, #0A5D57 55%, #0C3A54 100%);
-  box-shadow: 0 14px 34px rgba(10,93,87,0.28);
-  margin-bottom: 30px;
+  position: relative; border: 1px solid rgba(53,224,196,0.18); border-radius: 20px;
+  padding: 40px 42px;
+  background: linear-gradient(160deg, rgba(53,224,196,0.08) 0%, rgba(15,42,48,0.4) 40%, rgba(7,26,30,0.2) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04); margin-bottom: 28px;
 }
-.hero .eyebrow {
-  font-family: 'Sora', sans-serif; font-weight: 700;
-  font-size: 0.82rem; letter-spacing: 0.22em; text-transform: uppercase;
-  color: #8CE6DC; margin-bottom: 12px;
-}
-.hero h1 { font-size: 3rem; line-height: 1.05; margin: 0 0 14px 0; color: #FFFFFF !important; }
-.hero p.lede { color: #DCF1EE; font-size: 1.18rem; max-width: 60ch; margin: 0; line-height: 1.5; }
-.hero .rule { height: 5px; width: 96px; border-radius: 4px; background: #F5A300; margin-top: 20px; }
+.hero h1 { font-size: 3.2rem; line-height: 1.04; margin: 14px 0 16px 0; font-weight: 600; }
+.hero p.lede { color: #C6DEDB; font-size: 1.16rem; max-width: 60ch; margin: 0; line-height: 1.55; }
+.hero .rule { height: 2px; width: 120px; margin-top: 22px;
+  background: linear-gradient(90deg, #35E0C4 0%, rgba(53,224,196,0) 100%); }
+.hero .rule::after { content:''; }
 
-/* ---------- Bold choice cards ---------- */
+/* ---------- Choice cards ---------- */
 .choice {
-  border-radius: 18px;
-  padding: 30px 30px 26px 30px;
-  height: 100%;
-  color: #FFFFFF;
-  box-shadow: 0 12px 30px rgba(8,39,46,0.22);
+  position: relative; border: 1px solid rgba(53,224,196,0.16); border-radius: 18px;
+  padding: 28px 28px 24px 28px; height: 100%; overflow: hidden;
+  background: linear-gradient(180deg, #0F2A30 0%, #0B2227 100%);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-.choice.basic { background: linear-gradient(150deg, #12A79B 0%, #0A5D57 100%); }
-.choice.adv   { background: linear-gradient(150deg, #1C6E9C 0%, #0C3A54 100%); }
+.choice::before { content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, #35E0C4, rgba(53,224,196,0)); }
+.choice:hover { transform: translateY(-3px); border-color: rgba(53,224,196,0.5);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(53,224,196,0.15); }
+.choice .badge {
+  width: 52px; height: 52px; border-radius: 14px; display:flex; align-items:center; justify-content:center;
+  background: rgba(53,224,196,0.10); border: 1px solid rgba(53,224,196,0.22); margin-bottom: 18px;
+}
 .choice .tag {
-  display:inline-block; font-family: 'Sora', sans-serif; font-weight: 700;
-  font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
-  color: #08272E; background: #F5A300; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+  display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:0.72rem;
+  letter-spacing:0.16em; text-transform:uppercase; color:#35E0C4;
+  background: rgba(53,224,196,0.10); padding: 3px 11px; border-radius: 999px; margin-bottom: 12px;
 }
-.choice h3 { font-size: 1.85rem; margin: 0 0 10px 0; color: #FFFFFF !important; }
-.choice .params { font-family:'Sora', sans-serif; font-weight:700; color:#FFD97A; font-size:1.02rem; letter-spacing:0.03em; }
-.choice p { color: rgba(255,255,255,0.92); font-size: 1.02rem; margin: 8px 0 0 0; line-height: 1.55; }
+.choice h3 { font-size: 1.75rem; margin: 0 0 10px 0; color:#F2F8F7 !important; font-weight:600; }
+.choice .params { font-family:'IBM Plex Mono', monospace; color:#FFD27A; font-size:0.92rem; letter-spacing:0.02em; }
+.choice p { color:#AFC9C6; font-size:1rem; margin:10px 0 0 0; line-height:1.55; }
 
-/* ---------- Result readout ---------- */
+/* ---------- Result readout (the signature) ---------- */
 .result {
-  border-radius: 18px;
-  padding: 34px 30px;
-  background: linear-gradient(150deg, #0B3138 0%, #08272E 100%);
-  box-shadow: 0 14px 34px rgba(8,39,46,0.3);
-  text-align: center;
+  position: relative; border: 1px solid rgba(255,194,75,0.28); border-radius: 20px;
+  padding: 36px 30px; text-align:center;
+  background: radial-gradient(120% 130% at 50% 0%, rgba(255,194,75,0.10) 0%, rgba(15,42,48,0.3) 55%), #0B2227;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.4);
 }
-.result .label {
-  font-family:'Sora', sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.18em;
-  text-transform: uppercase; color: #7FD8CE; margin-bottom: 10px;
+.result .rlabel {
+  font-family:'IBM Plex Mono', monospace; font-size:0.82rem; letter-spacing:0.2em;
+  text-transform:uppercase; color:#8FD6CB; margin-bottom:8px;
 }
 .result .value {
-  font-family:'Sora', sans-serif; font-weight:800;
-  font-size: 5rem; line-height: 1; color: #F5A300;
-  font-variant-numeric: lining-nums; letter-spacing: 0.01em;
+  font-family:'Fraunces', serif; font-weight:600; font-size:5.6rem; line-height:1;
+  color:#FFC24B; text-shadow: 0 0 34px rgba(255,194,75,0.35);
 }
-.result .unit { font-size: 1.5rem; color: #DCF1EE; font-weight:600; }
-.result .sub { color: #B9D6D2; font-size: 1.05rem; margin-top: 12px; }
+.result .unit { font-family:'Inter',sans-serif; font-size:1.4rem; color:#C6DEDB; font-weight:500; }
+.result .sub { color:#9FC0BC; font-size:1.02rem; margin-top:10px; }
 
 /* ---------- Buttons ---------- */
 .stButton > button {
-  border-radius: 12px;
-  border: 2px solid #0E8F86;
-  color: #0A5D57;
-  font-weight: 700;
-  font-size: 1.05rem;
-  padding: 0.6rem 1.1rem;
-  transition: all .15s ease;
+  border-radius: 12px; border: 1px solid rgba(53,224,196,0.4);
+  background: rgba(53,224,196,0.06); color:#BFEDE4; font-weight:600; font-size:1.02rem;
+  padding: 0.6rem 1.1rem; transition: all .16s ease;
 }
-.stButton > button:hover { background: #0E8F86 !important; color: #FFFFFF !important; border-color:#0E8F86 !important; }
+.stButton > button:hover { background: rgba(53,224,196,0.16) !important; border-color:#35E0C4 !important; color:#EAFBF7 !important; }
 .stButton > button[kind="primary"] {
-  background: #F5A300 !important; border-color: #F5A300 !important; color: #08272E !important;
-  font-size: 1.12rem; padding: 0.7rem 1.4rem;
+  background: #FFC24B !important; border: none !important; color:#08201A !important;
+  font-weight:700; font-size:1.1rem; padding:0.72rem 1.5rem;
+  box-shadow: 0 8px 24px rgba(255,194,75,0.25);
 }
-.stButton > button[kind="primary"]:hover { background: #D98400 !important; border-color:#D98400 !important; color:#FFFFFF !important; }
+.stButton > button[kind="primary"]:hover { background:#FFD27A !important; box-shadow:0 10px 28px rgba(255,194,75,0.4) !important; }
 
-/* ---------- Inputs ---------- */
-.stNumberInput label, .stFileUploader label { font-size: 1.05rem !important; font-weight: 600 !important; color:#1C2E33 !important; }
-.stNumberInput input { font-size: 1.1rem !important; }
+/* ---------- Inputs (bigger, clearer) ---------- */
+.stNumberInput label { font-size:1.02rem !important; font-weight:600 !important; color:#CFE6E3 !important; margin-bottom:4px; }
+.stNumberInput div[data-baseweb="input"] {
+  border: 1px solid rgba(53,224,196,0.28) !important; border-radius: 12px !important; background:#0C232900 !important;
+}
+.stNumberInput input { font-size:1.25rem !important; padding: 0.55rem 0.7rem !important; color:#F2F8F7 !important; font-weight:600; }
+.stNumberInput div[data-baseweb="input"]:focus-within { border-color:#35E0C4 !important; box-shadow: 0 0 0 3px rgba(53,224,196,0.18) !important; }
+.stFileUploader label { font-size:1.02rem !important; font-weight:600 !important; color:#CFE6E3 !important; }
 
 /* ---------- Tabs ---------- */
-.stTabs [data-baseweb="tab-list"] { gap: 8px; }
-.stTabs [data-baseweb="tab"] { font-size: 1.05rem; font-weight: 700; padding: 8px 18px; }
-.stTabs [aria-selected="true"] { color: #0A5D57 !important; }
+.stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid rgba(53,224,196,0.14); }
+.stTabs [data-baseweb="tab"] { font-size:1.03rem; font-weight:600; padding:8px 16px; color:#9FC0BC; }
+.stTabs [aria-selected="true"] { color:#35E0C4 !important; }
+.stTabs [data-baseweb="tab-highlight"] { background:#35E0C4 !important; }
 
-/* ---------- Sidebar ---------- */
-section[data-testid="stSidebar"] { background: #F2F8F7; border-right: 1px solid #D9E3E2; }
-section[data-testid="stSidebar"] * { font-size: 1.02rem; }
+/* ---------- Sidebar (unified dark) ---------- */
+section[data-testid="stSidebar"] { background:#0A2126; border-right:1px solid rgba(53,224,196,0.12); }
+section[data-testid="stSidebar"] * { font-size:1rem; }
+.sb-title { font-family:'IBM Plex Mono', monospace; font-size:0.74rem; letter-spacing:0.2em;
+  text-transform:uppercase; color:#35E0C4; margin:2px 0 6px 0; }
+.sb-item { color:#C6DEDB; margin-bottom:12px; line-height:1.5; }
+.sb-item b { color:#F2F8F7; }
+.sb-div { height:1px; background:rgba(53,224,196,0.12); margin:16px 0; }
+.sb-note { color:#87A6A3; font-size:0.92rem; line-height:1.5; }
 
-/* ---------- Section headings on pages ---------- */
-h2 { font-size: 2.1rem !important; }
-.footnote { color: #5E7176; font-size: 0.95rem; border-top:1px solid #D9E3E2; padding-top: 16px; margin-top: 34px; }
+h2 { font-size:2rem !important; }
+.footnote { color:#7FA09C; font-size:0.94rem; border-top:1px solid rgba(53,224,196,0.12); padding-top:16px; margin-top:32px; }
 </style>
 """
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
+# Matplotlib on the dark canvas
 plt.rcParams.update({
     "font.size": 12,
-    "axes.edgecolor": PALETTE["line"],
-    "axes.labelcolor": PALETTE["text"],
-    "xtick.color": PALETTE["text"],
-    "ytick.color": PALETTE["text"],
-    "figure.facecolor": "white",
-    "axes.facecolor": "white",
+    "text.color": MUTED,
+    "axes.labelcolor": MUTED,
+    "xtick.color": MUTED,
+    "ytick.color": MUTED,
+    "figure.facecolor": BG,
+    "axes.facecolor": BG,
 })
 
 
@@ -235,8 +262,8 @@ def render_result(preds, context_label):
     final = preds["Ensemble"]
     st.markdown(
         f"""
-        <div class="result">
-            <div class="label">Final ensemble prediction · {context_label}</div>
+        <div class="result rise">
+            <div class="rlabel">Final ensemble prediction · {context_label}</div>
             <div class="value">{final:.4f} <span class="unit">mg/L</span></div>
             <div class="sub">Dissolved sulfide (S<sup>2−</sup>) concentration</div>
         </div>
@@ -248,23 +275,27 @@ def render_result(preds, context_label):
 
     labels = ["GPR", "CatBoost", "MLP", "TabNet", "LSTM", "Ensemble"]
     values = [preds[k] for k in labels]
-    colors = [PALETTE["teal"]] * 5 + [PALETTE["amber"]]
+    colors = [AQUA_DIM] * 5 + [AMBER]
 
     fig, ax = plt.subplots(figsize=(9.5, 4.4))
+    fig.patch.set_facecolor(BG)
+    ax.set_facecolor(BG)
     bars = ax.bar(labels, values, color=colors, width=0.64)
-    ax.set_ylabel("Concentration (mg/L)", fontsize=13)
+    ax.set_ylabel("Concentration (mg/L)", fontsize=13, color=MUTED)
     ax.set_ylim(0, max(values) * 1.28 if max(values) > 0 else 1)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", color=PALETTE["line"], linewidth=0.8)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color(GRID)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
-    ax.tick_params(labelsize=12)
+    ax.tick_params(labelsize=12, colors=MUTED)
     for i, bar in enumerate(bars):
         y = bar.get_height()
         ax.text(bar.get_x() + bar.get_width() / 2, y, f"{y:.3f}",
                 ha="center", va="bottom", fontsize=11,
                 fontweight="bold" if i == 5 else "normal",
-                color=PALETTE["ink"] if i == 5 else PALETTE["muted"])
+                color=AMBER if i == 5 else MUTED)
     st.pyplot(fig)
 
 
@@ -350,15 +381,15 @@ def go_to(page):
 # Sidebar
 # =============================================================
 with st.sidebar:
-    st.markdown("### Model guide")
-    st.markdown("**Basic** — 3 parameters (BOD, COD, pH). A quick estimate when data is limited.")
-    st.markdown("**Advanced** — 9 parameters (adds TSS, NOx-N, NH3-N, TKN, TP, OP-P). Higher accuracy for complex profiles.")
-    st.markdown("---")
-    st.markdown("### Input modes")
-    st.markdown("**Single value** — enter parameters for one sample.")
-    st.markdown("**Batch (Excel)** — upload a sheet to process many samples at once.")
-    st.markdown("---")
-    st.caption("Each prediction averages five models: GPR, CatBoost, MLP, TabNet, and LSTM.")
+    st.markdown('<div class="sb-title">Model guide</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-item"><b>Basic</b> — 3 parameters (BOD, COD, pH). A quick estimate when data is limited.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-item"><b>Advanced</b> — 9 parameters (adds TSS, NOx-N, NH3-N, TKN, TP, OP-P). Higher accuracy for complex profiles.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-div"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-title">Input modes</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-item"><b>Single value</b> — enter parameters for one sample.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-item"><b>Batch (Excel)</b> — upload a sheet to process many samples at once.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-div"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-note">Each prediction averages five models: GPR, CatBoost, MLP, TabNet, and LSTM.</div>', unsafe_allow_html=True)
 
 # =============================================================
 # Home
@@ -366,7 +397,7 @@ with st.sidebar:
 if st.session_state.page == "home":
     st.markdown(
         """
-        <div class="hero">
+        <div class="hero rise">
           <div class="eyebrow">Wastewater · H₂S risk</div>
           <h1>Sewer Sulfide Prediction</h1>
           <p class="lede">Estimate dissolved sulfide concentration in sewer wastewater from routine
@@ -379,8 +410,9 @@ if st.session_state.page == "home":
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
-            """
-            <div class="choice basic">
+            f"""
+            <div class="choice rise">
+              <div class="badge">{ICON_DROP}</div>
               <div class="tag">3 parameters</div>
               <h3>Basic model</h3>
               <div class="params">BOD · COD · pH</div>
@@ -394,8 +426,9 @@ if st.session_state.page == "home":
             go_to("basic_model")
     with c2:
         st.markdown(
-            """
-            <div class="choice adv">
+            f"""
+            <div class="choice rise">
+              <div class="badge">{ICON_LAYERS}</div>
               <div class="tag">9 parameters</div>
               <h3>Advanced model</h3>
               <div class="params">+ TSS · NOx-N · NH3-N · TKN · TP · OP-P</div>
