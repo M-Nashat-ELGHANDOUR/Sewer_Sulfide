@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
 import streamlit as st
 from tensorflow.keras.models import load_model
 from sklearn.exceptions import InconsistentVersionWarning
@@ -23,35 +22,25 @@ st.set_page_config(
 )
 
 # =============================================================
-# Design system (colors, type, components)
+# Design system
 # =============================================================
 PALETTE = {
-    "ink": "#0B1F26",
-    "teal": "#0E6E6A",
-    "teal_deep": "#0A4F4C",
-    "sulfur": "#E8A400",
-    "sulfur_soft": "#FBEFC9",
-    "bg": "#F4F7F6",
-    "card": "#FFFFFF",
-    "line": "#E2E8E7",
-    "text": "#22343A",
-    "muted": "#6A7C81",
+    "ink": "#08272E",
+    "teal": "#0E8F86",
+    "teal_deep": "#0A5D57",
+    "blue_deep": "#0C3A54",
+    "amber": "#F5A300",
+    "amber_deep": "#D98400",
+    "text": "#1C2E33",
+    "muted": "#5E7176",
+    "line": "#D9E3E2",
 }
 
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');
 
-:root {
-  --ink: #0B1F26;
-  --teal: #0E6E6A;
-  --teal-deep: #0A4F4C;
-  --sulfur: #E8A400;
-  --sulfur-soft: #FBEFC9;
-  --line: #E2E8E7;
-  --text: #22343A;
-  --muted: #6A7C81;
-}
+html { font-size: 18px; }
 
 html, body, [class*="css"], .stMarkdown, p, span, div, label, input {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -60,112 +49,107 @@ html, body, [class*="css"], .stMarkdown, p, span, div, label, input {
 h1, h2, h3, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
   font-family: 'Fraunces', Georgia, serif !important;
   letter-spacing: -0.01em;
-  color: var(--ink);
+  color: #08272E;
 }
 
-.block-container { padding-top: 2.2rem; max-width: 1120px; }
+.block-container { padding-top: 2.2rem; max-width: 1160px; }
 
-/* Hero band */
+/* ---------- Hero ---------- */
 .hero {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 30px 34px;
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(14,110,106,0.08) 0%, rgba(14,110,106,0) 55%),
-    linear-gradient(180deg, #FFFFFF 0%, #FBFDFD 100%);
-  box-shadow: 0 1px 2px rgba(11,31,38,0.04);
-  margin-bottom: 26px;
+  border-radius: 20px;
+  padding: 38px 40px;
+  background: linear-gradient(135deg, #0E8F86 0%, #0A5D57 55%, #0C3A54 100%);
+  box-shadow: 0 14px 34px rgba(10,93,87,0.28);
+  margin-bottom: 30px;
 }
 .hero .eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--teal);
-  margin-bottom: 10px;
+  font-family: 'Sora', sans-serif; font-weight: 700;
+  font-size: 0.82rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: #8CE6DC; margin-bottom: 12px;
 }
-.hero h1 { font-size: 2.35rem; line-height: 1.08; margin: 0 0 10px 0; }
-.hero p.lede { color: var(--muted); font-size: 1.02rem; max-width: 62ch; margin: 0; }
-.hero .rule {
-  height: 3px; width: 68px; border-radius: 3px;
-  background: linear-gradient(90deg, var(--sulfur) 0%, var(--teal) 100%);
-  margin: 16px 0 0 0;
-}
+.hero h1 { font-size: 3rem; line-height: 1.05; margin: 0 0 14px 0; color: #FFFFFF !important; }
+.hero p.lede { color: #DCF1EE; font-size: 1.18rem; max-width: 60ch; margin: 0; line-height: 1.5; }
+.hero .rule { height: 5px; width: 96px; border-radius: 4px; background: #F5A300; margin-top: 20px; }
 
-/* Model choice cards on the home screen */
+/* ---------- Bold choice cards ---------- */
 .choice {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 24px 24px 20px 24px;
-  background: var(--card);
+  border-radius: 18px;
+  padding: 30px 30px 26px 30px;
   height: 100%;
-  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  color: #FFFFFF;
+  box-shadow: 0 12px 30px rgba(8,39,46,0.22);
 }
-.choice:hover { border-color: var(--teal); box-shadow: 0 8px 24px rgba(11,31,38,0.07); transform: translateY(-2px); }
+.choice.basic { background: linear-gradient(150deg, #12A79B 0%, #0A5D57 100%); }
+.choice.adv   { background: linear-gradient(150deg, #1C6E9C 0%, #0C3A54 100%); }
 .choice .tag {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--teal); margin-bottom: 8px;
+  display:inline-block; font-family: 'Sora', sans-serif; font-weight: 700;
+  font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #08272E; background: #F5A300; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
 }
-.choice h3 { font-size: 1.3rem; margin: 0 0 6px 0; }
-.choice .count { font-family:'IBM Plex Mono', monospace; color: var(--sulfur); font-weight:600; }
-.choice p { color: var(--muted); font-size: 0.92rem; margin: 6px 0 0 0; line-height: 1.5; }
+.choice h3 { font-size: 1.85rem; margin: 0 0 10px 0; color: #FFFFFF !important; }
+.choice .params { font-family:'Sora', sans-serif; font-weight:700; color:#FFD97A; font-size:1.02rem; letter-spacing:0.03em; }
+.choice p { color: rgba(255,255,255,0.92); font-size: 1.02rem; margin: 8px 0 0 0; line-height: 1.55; }
 
-/* Result readout */
+/* ---------- Result readout ---------- */
 .result {
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--sulfur);
-  border-radius: 14px;
-  padding: 26px 28px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF6 100%);
+  border-radius: 18px;
+  padding: 34px 30px;
+  background: linear-gradient(150deg, #0B3138 0%, #08272E 100%);
+  box-shadow: 0 14px 34px rgba(8,39,46,0.3);
   text-align: center;
 }
 .result .label {
-  font-family:'IBM Plex Mono', monospace; font-size:0.75rem; letter-spacing:0.14em;
-  text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  font-family:'Sora', sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.18em;
+  text-transform: uppercase; color: #7FD8CE; margin-bottom: 10px;
 }
 .result .value {
-  font-family:'IBM Plex Mono', monospace; font-weight:600;
-  font-size: 3.3rem; line-height: 1; color: var(--ink);
+  font-family:'Sora', sans-serif; font-weight:800;
+  font-size: 5rem; line-height: 1; color: #F5A300;
+  font-variant-numeric: lining-nums; letter-spacing: 0.01em;
 }
-.result .unit { font-size: 1.1rem; color: var(--muted); font-weight:500; }
-.result .sub { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.result .unit { font-size: 1.5rem; color: #DCF1EE; font-weight:600; }
+.result .sub { color: #B9D6D2; font-size: 1.05rem; margin-top: 12px; }
 
-/* Buttons */
+/* ---------- Buttons ---------- */
 .stButton > button {
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  font-weight: 600;
-  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  border: 2px solid #0E8F86;
+  color: #0A5D57;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 0.6rem 1.1rem;
+  transition: all .15s ease;
 }
+.stButton > button:hover { background: #0E8F86 !important; color: #FFFFFF !important; border-color:#0E8F86 !important; }
 .stButton > button[kind="primary"] {
-  background: var(--teal) !important;
-  border-color: var(--teal) !important;
+  background: #F5A300 !important; border-color: #F5A300 !important; color: #08272E !important;
+  font-size: 1.12rem; padding: 0.7rem 1.4rem;
 }
-.stButton > button[kind="primary"]:hover {
-  background: var(--teal-deep) !important;
-  border-color: var(--teal-deep) !important;
-}
+.stButton > button[kind="primary"]:hover { background: #D98400 !important; border-color:#D98400 !important; color:#FFFFFF !important; }
 
-/* Tabs */
-.stTabs [data-baseweb="tab-list"] { gap: 6px; }
-.stTabs [data-baseweb="tab"] {
-  border-radius: 9px 9px 0 0; padding: 6px 14px; font-weight: 600;
-}
+/* ---------- Inputs ---------- */
+.stNumberInput label, .stFileUploader label { font-size: 1.05rem !important; font-weight: 600 !important; color:#1C2E33 !important; }
+.stNumberInput input { font-size: 1.1rem !important; }
 
-/* Sidebar */
-section[data-testid="stSidebar"] { background: #FBFDFD; border-right: 1px solid var(--line); }
+/* ---------- Tabs ---------- */
+.stTabs [data-baseweb="tab-list"] { gap: 8px; }
+.stTabs [data-baseweb="tab"] { font-size: 1.05rem; font-weight: 700; padding: 8px 18px; }
+.stTabs [aria-selected="true"] { color: #0A5D57 !important; }
 
-/* Footer note */
-.footnote { color: var(--muted); font-size: 0.82rem; border-top:1px solid var(--line); padding-top: 14px; margin-top: 30px; }
+/* ---------- Sidebar ---------- */
+section[data-testid="stSidebar"] { background: #F2F8F7; border-right: 1px solid #D9E3E2; }
+section[data-testid="stSidebar"] * { font-size: 1.02rem; }
+
+/* ---------- Section headings on pages ---------- */
+h2 { font-size: 2.1rem !important; }
+.footnote { color: #5E7176; font-size: 0.95rem; border-top:1px solid #D9E3E2; padding-top: 16px; margin-top: 34px; }
 </style>
 """
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
-# Match the chart to the palette
 plt.rcParams.update({
-    "font.size": 11,
+    "font.size": 12,
     "axes.edgecolor": PALETTE["line"],
     "axes.labelcolor": PALETTE["text"],
     "xtick.color": PALETTE["text"],
@@ -223,11 +207,10 @@ def load_advanced_models():
 
 
 # =============================================================
-# Prediction (shared for 3 and 9 input models)
+# Prediction
 # =============================================================
 def predict_with_models(models, data_row):
     scaler, gpr_model, catboost_model, mlp_model, tabnet_model, lstm_model = models
-
     x = np.array(data_row).reshape(1, -1)
     x_scaled = scaler.transform(x)
     x_seq = x_scaled.reshape(1, 1, -1)
@@ -240,16 +223,13 @@ def predict_with_models(models, data_row):
     p_mlp = as_scalar(mlp_model.predict(x_scaled))
     p_tab = as_scalar(tabnet_model.predict(x_seq, verbose=0))
     p_lstm = as_scalar(lstm_model.predict(x_seq, verbose=0))
-
     ensemble = (p_gpr + p_cat + p_mlp + p_tab + p_lstm) / 5.0
-    return {
-        "GPR": p_gpr, "CatBoost": p_cat, "MLP": p_mlp,
-        "TabNet": p_tab, "LSTM": p_lstm, "Ensemble": ensemble,
-    }
+    return {"GPR": p_gpr, "CatBoost": p_cat, "MLP": p_mlp,
+            "TabNet": p_tab, "LSTM": p_lstm, "Ensemble": ensemble}
 
 
 # =============================================================
-# Reusable UI pieces
+# UI pieces
 # =============================================================
 def render_result(preds, context_label):
     final = preds["Ensemble"]
@@ -263,31 +243,28 @@ def render_result(preds, context_label):
         """,
         unsafe_allow_html=True,
     )
-
     st.markdown("<br>", unsafe_allow_html=True)
     st.subheader("Model contribution")
 
     labels = ["GPR", "CatBoost", "MLP", "TabNet", "LSTM", "Ensemble"]
     values = [preds[k] for k in labels]
-    colors = [PALETTE["teal"]] * 5 + [PALETTE["sulfur"]]
+    colors = [PALETTE["teal"]] * 5 + [PALETTE["amber"]]
 
-    fig, ax = plt.subplots(figsize=(9, 4.3))
-    bars = ax.bar(labels, values, color=colors, width=0.62)
-    ax.set_ylabel("Concentration (mg/L)")
+    fig, ax = plt.subplots(figsize=(9.5, 4.4))
+    bars = ax.bar(labels, values, color=colors, width=0.64)
+    ax.set_ylabel("Concentration (mg/L)", fontsize=13)
     ax.set_ylim(0, max(values) * 1.28 if max(values) > 0 else 1)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="y", color=PALETTE["line"], linewidth=0.8)
     ax.set_axisbelow(True)
-
+    ax.tick_params(labelsize=12)
     for i, bar in enumerate(bars):
         y = bar.get_height()
-        ax.text(
-            bar.get_x() + bar.get_width() / 2, y, f"{y:.3f}",
-            ha="center", va="bottom",
-            fontsize=10, fontweight="bold" if i == 5 else "normal",
-            color=PALETTE["ink"] if i == 5 else PALETTE["muted"],
-        )
+        ax.text(bar.get_x() + bar.get_width() / 2, y, f"{y:.3f}",
+                ha="center", va="bottom", fontsize=11,
+                fontweight="bold" if i == 5 else "normal",
+                color=PALETTE["ink"] if i == 5 else PALETTE["muted"])
     st.pyplot(fig)
 
 
@@ -300,7 +277,6 @@ def single_prediction_ui(models, columns, defaults, context_label):
                 inputs[name] = st.number_input(name, min_value=1.0, max_value=14.0, value=float(defaults[name]))
             else:
                 inputs[name] = st.number_input(f"{name} (mg/L)", min_value=0.0, value=float(defaults[name]))
-
     if st.button("Run prediction", type="primary"):
         with st.spinner("Running ensemble models..."):
             try:
@@ -314,13 +290,9 @@ def single_prediction_ui(models, columns, defaults, context_label):
 
 def batch_prediction_ui(models, columns, template_name, results_name):
     st.write("Upload an Excel file with these columns: " + ", ".join(f"`{c}`" for c in columns))
-    st.download_button(
-        "Download Excel template",
-        data=get_template_excel(columns),
-        file_name=template_name,
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
-
+    st.download_button("Download Excel template", data=get_template_excel(columns),
+                       file_name=template_name,
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     uploaded = st.file_uploader("Upload Excel file", type=["xlsx"])
     if not uploaded:
         return
@@ -329,30 +301,24 @@ def batch_prediction_ui(models, columns, template_name, results_name):
     except Exception as e:
         st.error(f"Could not read the file: {e}")
         return
-
     missing = [c for c in columns if c not in df.columns]
     if missing:
         st.error("The file is missing required columns: " + ", ".join(missing))
         st.info("Download the template above to match the exact format.")
         return
-
     st.success(f"File accepted · {len(df)} rows ready.")
     if st.button("Run batch prediction", type="primary"):
         results = []
         progress = st.progress(0.0)
         for i, (_, row) in enumerate(df.iterrows()):
-            data_row = [row[c] for c in columns]
-            results.append(predict_with_models(models, data_row)["Ensemble"])
+            results.append(predict_with_models(models, [row[c] for c in columns])["Ensemble"])
             progress.progress((i + 1) / len(df))
         out = df.copy()
         out["Predicted_Sulfide_mg_L"] = results
         st.dataframe(out, use_container_width=True)
-        st.download_button(
-            "Download results",
-            data=convert_df_to_excel(out),
-            file_name=results_name,
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        )
+        st.download_button("Download results", data=convert_df_to_excel(out),
+                           file_name=results_name,
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
 def missing_models_notice(filenames):
@@ -362,25 +328,23 @@ def missing_models_notice(filenames):
 
 
 # =============================================================
-# Column definitions and defaults
+# Columns / defaults
 # =============================================================
 BASIC_COLUMNS = ["BOD", "COD", "pH"]
 BASIC_DEFAULTS = {"BOD": 154.0, "COD": 314.0, "pH": 6.5}
-
 ADV_COLUMNS = ["BOD", "COD", "pH", "TSS", "NOx-N", "NH3-N", "TKN", "TP", "OP-P"]
-ADV_DEFAULTS = {
-    "BOD": 290.0, "COD": 480.0, "pH": 7.0, "TSS": 272.5, "NOx-N": 0.9,
-    "NH3-N": 24.6, "TKN": 39.4, "TP": 5.24, "OP-P": 2.08,
-}
+ADV_DEFAULTS = {"BOD": 290.0, "COD": 480.0, "pH": 7.0, "TSS": 272.5, "NOx-N": 0.9,
+                "NH3-N": 24.6, "TKN": 39.4, "TP": 5.24, "OP-P": 2.08}
 
 # =============================================================
-# Navigation state
+# Navigation (instant, single click)
 # =============================================================
 if "page" not in st.session_state:
     st.session_state.page = "home"
 
 def go_to(page):
     st.session_state.page = page
+    st.rerun()
 
 # =============================================================
 # Sidebar
@@ -412,32 +376,35 @@ if st.session_state.page == "home":
         """,
         unsafe_allow_html=True,
     )
-
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
             """
-            <div class="choice">
+            <div class="choice basic">
               <div class="tag">3 parameters</div>
               <h3>Basic model</h3>
-              <p><span class="count">BOD · COD · pH</span><br>A fast estimate for screening when only core parameters are measured.</p>
+              <div class="params">BOD · COD · pH</div>
+              <p>A fast estimate for screening when only core parameters are measured.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        st.write("")
         if st.button("Open basic model", use_container_width=True):
             go_to("basic_model")
     with c2:
         st.markdown(
             """
-            <div class="choice">
+            <div class="choice adv">
               <div class="tag">9 parameters</div>
               <h3>Advanced model</h3>
-              <p><span class="count">+ TSS · NOx-N · NH3-N · TKN · TP · OP-P</span><br>A fuller profile for higher accuracy on complex wastewater.</p>
+              <div class="params">+ TSS · NOx-N · NH3-N · TKN · TP · OP-P</div>
+              <p>A fuller profile for higher accuracy on complex wastewater.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        st.write("")
         if st.button("Open advanced model", use_container_width=True):
             go_to("advanced_model")
 
@@ -448,45 +415,38 @@ if st.session_state.page == "home":
     )
 
 # =============================================================
-# Basic model page
+# Basic page
 # =============================================================
 elif st.session_state.page == "basic_model":
     if st.button("← Back to home"):
         go_to("home")
     st.markdown("## Basic model · 3 inputs")
-
     models = load_basic_models()
+    basic_files = ["scaler.pkl", "gpr_model.pkl", "catboost_model.pkl",
+                   "mlp_model.pkl", "tabnet_model.keras", "lstm_model.keras"]
     tab_single, tab_batch = st.tabs(["Single prediction", "Batch (Excel)"])
     with tab_single:
         if models is None:
-            missing_models_notice(
-                ["scaler.pkl", "gpr_model.pkl", "catboost_model.pkl",
-                 "mlp_model.pkl", "tabnet_model.keras", "lstm_model.keras"]
-            )
+            missing_models_notice(basic_files)
         else:
             single_prediction_ui(models, BASIC_COLUMNS, BASIC_DEFAULTS, "Basic")
     with tab_batch:
         if models is None:
-            missing_models_notice(
-                ["scaler.pkl", "gpr_model.pkl", "catboost_model.pkl",
-                 "mlp_model.pkl", "tabnet_model.keras", "lstm_model.keras"]
-            )
+            missing_models_notice(basic_files)
         else:
             batch_prediction_ui(models, BASIC_COLUMNS,
                                 "basic_model_template.xlsx", "basic_prediction_results.xlsx")
 
 # =============================================================
-# Advanced model page
+# Advanced page
 # =============================================================
 elif st.session_state.page == "advanced_model":
     if st.button("← Back to home"):
         go_to("home")
     st.markdown("## Advanced model · 9 inputs")
-
     models = load_advanced_models()
     adv_files = ["scaler_9inputs.pkl", "gpr_model_9inputs.pkl", "catboost_model_9inputs.pkl",
                  "mlp_model_9inputs.pkl", "tabnet_model_9inputs.keras", "lstm_model_9inputs.keras"]
-
     tab_single, tab_batch = st.tabs(["Single prediction", "Batch (Excel)"])
     with tab_single:
         if models is None:
