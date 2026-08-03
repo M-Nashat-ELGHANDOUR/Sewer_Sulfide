@@ -22,24 +22,25 @@ st.set_page_config(
 )
 
 # =============================================================
-# Design tokens  (light + royal blue + warm orange)
+# Design tokens  (white page + dark cards + warm amber glow)
 # =============================================================
-BG = "#F6F8FC"
-INK = "#182338"
-BLUE = "#2563EB"
-BLUE_DEEP = "#1E3A8A"
-ORANGE = "#F97316"
-TEXT = "#182338"
-MUTED = "#5B6B86"
-GRID = "#E2E8F3"
+PAGE_BG = "#FFFFFF"
+CARD = "#101A2E"          # deep navy card
+CARD_2 = "#0C1526"
+AMBER = "#F5A524"         # warm amber glow / icons
+AMBER_SOFT = "#FFC463"
+INK = "#111A2E"
+MUTED_DARK = "#9FB0C9"    # muted text on dark cards
+MUTED_LIGHT = "#5B6B86"   # muted text on white page
+GRID = "#22304C"
 
 ICON_DROP = (
-    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2563EB" '
+    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5A524" '
     'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
     '<path d="M12 2.5s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.5 12 2.5 12 2.5z"/></svg>'
 )
 ICON_LAYERS = (
-    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2563EB" '
+    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5A524" '
     'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
     '<path d="M12 2.5 2.5 7.5 12 12.5l9.5-5L12 2.5z"/><path d="M2.5 12 12 17l9.5-5"/>'
     '<path d="M2.5 16.5 12 21.5l9.5-5"/></svg>'
@@ -47,18 +48,15 @@ ICON_LAYERS = (
 
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
 html { font-size: 17.5px; }
 html, body, [class*="css"], .stMarkdown, p, span, div, label, input {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
-h1, h2, h3 { font-family: 'Fraunces', Georgia, serif !important; letter-spacing: -0.01em; color: #142033; }
+h1, h2, h3 { font-family: 'Fraunces', Georgia, serif !important; letter-spacing: -0.01em; color: #111A2E; }
 
-.stApp { background:
-  radial-gradient(80% 55% at 88% -8%, rgba(37,99,235,0.10) 0%, rgba(37,99,235,0) 55%),
-  radial-gradient(70% 50% at 0% 0%, rgba(249,115,22,0.06) 0%, rgba(249,115,22,0) 50%),
-  #F6F8FC; }
+.stApp { background: #FFFFFF; }
 .block-container { padding-top: 2rem; max-width: 1160px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -67,101 +65,106 @@ h1, h2, h3 { font-family: 'Fraunces', Georgia, serif !important; letter-spacing:
 
 .eyebrow {
   font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem;
-  letter-spacing: 0.24em; text-transform: uppercase; color: #2563EB;
+  letter-spacing: 0.24em; text-transform: uppercase; color: #F5A524;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero (dark card on white) ---------- */
 .hero {
-  position: relative; border: 1px solid #E1E8F5; border-radius: 20px; padding: 40px 42px;
-  background: linear-gradient(150deg, #FFFFFF 0%, #F1F5FE 100%);
-  box-shadow: 0 12px 30px rgba(37,99,235,0.08); margin-bottom: 28px; overflow: hidden;
+  position: relative; border-radius: 22px; padding: 42px 44px; overflow: hidden;
+  background:
+    radial-gradient(90% 120% at 88% -10%, rgba(245,165,36,0.18) 0%, rgba(245,165,36,0) 55%),
+    linear-gradient(160deg, #16233D 0%, #101A2E 55%, #0C1526 100%);
+  box-shadow: 0 22px 50px rgba(16,26,46,0.28);
+  border: 1px solid rgba(245,165,36,0.14); margin-bottom: 30px;
 }
-.hero::before { content:''; position:absolute; top:0; left:0; right:0; height:4px;
-  background: linear-gradient(90deg, #2563EB 0%, #6366F1 45%, #F97316 100%); }
-.hero h1 { font-size: 3.2rem; line-height: 1.04; margin: 14px 0 16px 0; font-weight: 600; }
-.hero p.lede { color: #45557A; font-size: 1.16rem; max-width: 60ch; margin: 0; line-height: 1.55; }
+.hero h1 { font-size: 3.3rem; line-height: 1.03; margin: 14px 0 16px 0; font-weight: 600; color:#FFFFFF !important; }
+.hero p.lede { color: #C7D3E6; font-size: 1.16rem; max-width: 60ch; margin: 0; line-height: 1.55; }
 .hero .rule { height: 3px; width: 120px; margin-top: 22px; border-radius: 3px;
-  background: linear-gradient(90deg, #2563EB, #F97316); }
+  background: linear-gradient(90deg, #F5A524, rgba(245,165,36,0)); }
 
-/* ---------- Choice cards ---------- */
+/* ---------- Choice cards (dark on white) ---------- */
 .choice {
-  position: relative; border: 1px solid #E1E8F5; border-radius: 18px;
-  padding: 28px 28px 24px 28px; height: 100%; overflow: hidden; background: #FFFFFF;
-  box-shadow: 0 8px 22px rgba(24,35,56,0.06);
-  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  position: relative; border-radius: 20px; padding: 30px 30px 26px 30px; height: 100%; overflow: hidden;
+  background: linear-gradient(165deg, #16233D 0%, #101A2E 60%, #0C1526 100%);
+  border: 1px solid rgba(245,165,36,0.14);
+  box-shadow: 0 16px 38px rgba(16,26,46,0.22);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
 .choice::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
-  background: linear-gradient(90deg, #2563EB, rgba(37,99,235,0)); }
-.choice:hover { transform: translateY(-3px); border-color: #2563EB;
-  box-shadow: 0 18px 40px rgba(37,99,235,0.16); }
+  background: linear-gradient(90deg, #F5A524, rgba(245,165,36,0)); }
+.choice:hover { transform: translateY(-4px); border-color: rgba(245,165,36,0.5);
+  box-shadow: 0 26px 54px rgba(16,26,46,0.32), 0 0 0 1px rgba(245,165,36,0.18); }
 .choice .badge {
-  width: 54px; height: 54px; border-radius: 15px; display:flex; align-items:center; justify-content:center;
-  background: linear-gradient(150deg, #EAF1FF, #DCE8FF); border: 1px solid #CFE0FF; margin-bottom: 18px;
+  width: 56px; height: 56px; border-radius: 16px; display:flex; align-items:center; justify-content:center;
+  background: rgba(245,165,36,0.12); border: 1px solid rgba(245,165,36,0.3);
+  box-shadow: 0 0 24px rgba(245,165,36,0.18); margin-bottom: 18px;
 }
 .choice .tag {
   display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:0.72rem;
-  letter-spacing:0.16em; text-transform:uppercase; color:#2563EB;
-  background: #EAF1FF; padding: 3px 11px; border-radius: 999px; margin-bottom: 12px;
+  letter-spacing:0.16em; text-transform:uppercase; color:#FFC463;
+  background: rgba(245,165,36,0.12); padding: 3px 11px; border-radius: 999px; margin-bottom: 12px;
 }
-.choice h3 { font-size: 1.75rem; margin: 0 0 10px 0; color:#142033 !important; font-weight:600; }
-.choice .params { font-family:'IBM Plex Mono', monospace; color:#EA6A0E; font-weight:600; font-size:0.92rem; letter-spacing:0.02em; }
-.choice p { color:#51617F; font-size:1rem; margin:10px 0 0 0; line-height:1.55; }
+.choice h3 { font-size: 1.8rem; margin: 0 0 10px 0; color:#FFFFFF !important; font-weight:600; }
+.choice .params { font-family:'IBM Plex Mono', monospace; color:#FFC463; font-weight:600; font-size:0.92rem; letter-spacing:0.02em; }
+.choice p { color:#AEBED6; font-size:1rem; margin:10px 0 0 0; line-height:1.55; }
 
-/* ---------- Result readout (signature) ---------- */
+/* ---------- Result readout (dark card, clear numeral) ---------- */
 .result {
-  position: relative; border: 1px solid #FAD9BC; border-radius: 20px; padding: 36px 30px; text-align:center;
-  background: radial-gradient(120% 130% at 50% 0%, rgba(249,115,22,0.10) 0%, rgba(255,255,255,0) 55%), #FFFFFF;
-  box-shadow: 0 16px 40px rgba(249,115,22,0.12);
+  position: relative; border-radius: 22px; padding: 38px 30px; text-align:center; overflow:hidden;
+  background:
+    radial-gradient(120% 130% at 50% 0%, rgba(245,165,36,0.20) 0%, rgba(16,26,46,0) 55%),
+    linear-gradient(160deg, #16233D 0%, #101A2E 60%, #0C1526 100%);
+  border: 1px solid rgba(245,165,36,0.24);
+  box-shadow: 0 22px 50px rgba(16,26,46,0.3);
 }
-.result::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; border-radius:20px 20px 0 0;
-  background: linear-gradient(90deg, #F97316, #FB923C); }
 .result .rlabel {
   font-family:'IBM Plex Mono', monospace; font-size:0.82rem; letter-spacing:0.2em;
-  text-transform:uppercase; color:#2563EB; margin-bottom:8px;
+  text-transform:uppercase; color:#FFC463; margin-bottom:8px;
 }
 .result .value {
-  font-family:'Fraunces', serif; font-weight:600; font-size:5.6rem; line-height:1; color:#1E3A8A;
+  font-family:'Sora', sans-serif; font-weight:800; font-size:5rem; line-height:1;
+  color:#FFB93D; letter-spacing:0.01em; text-shadow: 0 0 34px rgba(245,165,36,0.4);
 }
-.result .unit { font-family:'Inter',sans-serif; font-size:1.4rem; color:#5B6B86; font-weight:500; }
-.result .sub { color:#5B6B86; font-size:1.02rem; margin-top:10px; }
+.result .unit { font-family:'Inter',sans-serif; font-size:1.4rem; color:#C7D3E6; font-weight:500; }
+.result .sub { color:#AEBED6; font-size:1.02rem; margin-top:10px; }
 
 /* ---------- Buttons ---------- */
 .stButton > button {
-  border-radius: 12px; border: 1px solid #C7D7F7; background:#FFFFFF; color:#1E3A8A;
+  border-radius: 12px; border: 1px solid #E3B769; background:#FFFFFF; color:#B4740A;
   font-weight:600; font-size:1.02rem; padding:0.6rem 1.1rem; transition: all .16s ease;
 }
-.stButton > button:hover { background:#EAF1FF !important; border-color:#2563EB !important; color:#1E3A8A !important; }
+.stButton > button:hover { background:#FFF6E7 !important; border-color:#F5A524 !important; color:#9A6205 !important; }
 .stButton > button[kind="primary"] {
-  background:#F97316 !important; border:none !important; color:#FFFFFF !important;
-  font-weight:700; font-size:1.1rem; padding:0.72rem 1.5rem; box-shadow:0 8px 22px rgba(249,115,22,0.3);
+  background:#F5A524 !important; border:none !important; color:#101A2E !important;
+  font-weight:700; font-size:1.1rem; padding:0.72rem 1.5rem; box-shadow:0 8px 22px rgba(245,165,36,0.35);
 }
-.stButton > button[kind="primary"]:hover { background:#EA6A0E !important; box-shadow:0 10px 26px rgba(249,115,22,0.42) !important; }
+.stButton > button[kind="primary"]:hover { background:#E8890C !important; color:#FFFFFF !important; box-shadow:0 10px 26px rgba(245,165,36,0.5) !important; }
 
-/* ---------- Inputs ---------- */
+/* ---------- Inputs (on white) ---------- */
 .stNumberInput label { font-size:1.02rem !important; font-weight:600 !important; color:#33425F !important; margin-bottom:4px; }
-.stNumberInput div[data-baseweb="input"] { border:1px solid #C7D7F7 !important; border-radius:12px !important; }
-.stNumberInput input { font-size:1.25rem !important; padding:0.55rem 0.7rem !important; color:#142033 !important; font-weight:600; }
-.stNumberInput div[data-baseweb="input"]:focus-within { border-color:#2563EB !important; box-shadow:0 0 0 3px rgba(37,99,235,0.16) !important; }
+.stNumberInput div[data-baseweb="input"] { border:1px solid #D7DEEA !important; border-radius:12px !important; }
+.stNumberInput input { font-size:1.25rem !important; padding:0.55rem 0.7rem !important; color:#111A2E !important; font-weight:600; }
+.stNumberInput div[data-baseweb="input"]:focus-within { border-color:#F5A524 !important; box-shadow:0 0 0 3px rgba(245,165,36,0.2) !important; }
 .stFileUploader label { font-size:1.02rem !important; font-weight:600 !important; color:#33425F !important; }
 
 /* ---------- Tabs ---------- */
-.stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid #E1E8F5; }
+.stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid #E6EAF2; }
 .stTabs [data-baseweb="tab"] { font-size:1.03rem; font-weight:600; padding:8px 16px; color:#5B6B86; }
-.stTabs [aria-selected="true"] { color:#2563EB !important; }
-.stTabs [data-baseweb="tab-highlight"] { background:#2563EB !important; }
+.stTabs [aria-selected="true"] { color:#B4740A !important; }
+.stTabs [data-baseweb="tab-highlight"] { background:#F5A524 !important; }
 
-/* ---------- Sidebar ---------- */
-section[data-testid="stSidebar"] { background:#FFFFFF; border-right:1px solid #E1E8F5; }
+/* ---------- Sidebar (white) ---------- */
+section[data-testid="stSidebar"] { background:#FFFFFF; border-right:1px solid #E6EAF2; }
 section[data-testid="stSidebar"] * { font-size:1rem; }
 .sb-title { font-family:'IBM Plex Mono', monospace; font-size:0.74rem; letter-spacing:0.2em;
-  text-transform:uppercase; color:#2563EB; margin:2px 0 6px 0; }
+  text-transform:uppercase; color:#B4740A; margin:2px 0 6px 0; }
 .sb-item { color:#45557A; margin-bottom:12px; line-height:1.5; }
-.sb-item b { color:#142033; }
-.sb-div { height:1px; background:#E7EDF8; margin:16px 0; }
+.sb-item b { color:#111A2E; }
+.sb-div { height:1px; background:#EDEFF5; margin:16px 0; }
 .sb-note { color:#67769A; font-size:0.92rem; line-height:1.5; }
 
 h2 { font-size:2rem !important; }
-.footnote { color:#7180A0; font-size:0.94rem; border-top:1px solid #E1E8F5; padding-top:16px; margin-top:32px; }
+.footnote { color:#7180A0; font-size:0.94rem; border-top:1px solid #E6EAF2; padding-top:16px; margin-top:32px; }
 </style>
 """
 
@@ -169,10 +172,10 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 plt.rcParams.update({
     "font.size": 12,
-    "text.color": MUTED,
-    "axes.labelcolor": MUTED,
-    "xtick.color": MUTED,
-    "ytick.color": MUTED,
+    "text.color": MUTED_LIGHT,
+    "axes.labelcolor": MUTED_LIGHT,
+    "xtick.color": MUTED_LIGHT,
+    "ytick.color": MUTED_LIGHT,
     "figure.facecolor": "#FFFFFF",
     "axes.facecolor": "#FFFFFF",
 })
@@ -267,27 +270,27 @@ def render_result(preds, context_label):
 
     labels = ["GPR", "CatBoost", "MLP", "TabNet", "LSTM", "Ensemble"]
     values = [preds[k] for k in labels]
-    colors = [BLUE] * 5 + [ORANGE]
+    colors = ["#2B3A5C"] * 5 + [AMBER]
 
     fig, ax = plt.subplots(figsize=(9.5, 4.4))
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#FFFFFF")
     bars = ax.bar(labels, values, color=colors, width=0.64)
-    ax.set_ylabel("Concentration (mg/L)", fontsize=13, color=MUTED)
+    ax.set_ylabel("Concentration (mg/L)", fontsize=13, color=MUTED_LIGHT)
     ax.set_ylim(0, max(values) * 1.28 if max(values) > 0 else 1)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
-        ax.spines[s].set_color(GRID)
-    ax.grid(axis="y", color=GRID, linewidth=0.9)
+        ax.spines[s].set_color("#D7DEEA")
+    ax.grid(axis="y", color="#EAEEF6", linewidth=1.0)
     ax.set_axisbelow(True)
-    ax.tick_params(labelsize=12, colors=MUTED)
+    ax.tick_params(labelsize=12, colors=MUTED_LIGHT)
     for i, bar in enumerate(bars):
         y = bar.get_height()
         ax.text(bar.get_x() + bar.get_width() / 2, y, f"{y:.3f}",
                 ha="center", va="bottom", fontsize=11,
                 fontweight="bold" if i == 5 else "normal",
-                color=ORANGE if i == 5 else MUTED)
+                color="#C77E0A" if i == 5 else MUTED_LIGHT)
     st.pyplot(fig)
 
 
